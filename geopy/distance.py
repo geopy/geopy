@@ -461,6 +461,25 @@ class great_circle(Distance):
         super().__init__(*args, **kwargs)
 
     def measure(self, a, b):
+        """
+        Calculate the surface distance between two points.
+
+        The distance is calculated on a sphere with the radius
+        given to this instance (``EARTH_RADIUS`` by default).
+
+        :param a: The first point.
+        :type a: :class:`geopy.point.Point`, list or tuple of
+            ``(latitude, longitude)``, or string as
+            ``"%(latitude)s, %(longitude)s"``.
+        :param b: The second point, in the same format as ``a``.
+        :type b: :class:`geopy.point.Point`, list or tuple of
+            ``(latitude, longitude)``, or string as
+            ``"%(latitude)s, %(longitude)s"``.
+
+        :return: The surface distance between ``a`` and ``b``,
+            in kilometers.
+        :rtype: float
+        """
         a, b = Point(a), Point(b)
         _ensure_same_altitude(a, b)
 
@@ -481,6 +500,25 @@ class great_circle(Distance):
         return self.RADIUS * d
 
     def destination(self, point, bearing, distance=None):
+        """
+        Calculate the destination point from a starting point,
+        a bearing and a distance, using spherical geometry.
+
+        :param point: Starting point.
+        :type point: :class:`geopy.point.Point`, list or tuple of ``(latitude,
+            longitude)``, or string as ``"%(latitude)s, %(longitude)s"``.
+
+        :param float bearing: Bearing in degrees: 0 -- North, 90 -- East,
+            180 -- South, 270 or -90 -- West.
+
+        :param distance: Distance, can be used to override
+            this instance. When it is a :class:`.Distance`, its
+            value is taken in kilometers; otherwise the number
+            itself is taken as kilometers.
+        :type distance: :class:`.Distance` or float
+
+        :rtype: :class:`geopy.point.Point`
+        """
         point = Point(point)
         lat1 = units.radians(degrees=point.latitude)
         lng1 = units.radians(degrees=point.longitude)
@@ -553,6 +591,25 @@ class geodesic(Distance):
             self.ellipsoid_key = None
 
     def measure(self, a, b):
+        """
+        Calculate the geodesic distance between two points.
+
+        The distance is calculated on the ellipsoid given to
+        this instance (``WGS-84`` by default).
+
+        :param a: The first point.
+        :type a: :class:`geopy.point.Point`, list or tuple of
+            ``(latitude, longitude)``, or string as
+            ``"%(latitude)s, %(longitude)s"``.
+        :param b: The second point, in the same format as ``a``.
+        :type b: :class:`geopy.point.Point`, list or tuple of
+            ``(latitude, longitude)``, or string as
+            ``"%(latitude)s, %(longitude)s"``.
+
+        :return: The geodesic distance between ``a`` and ``b``,
+            in kilometers.
+        :rtype: float
+        """
         a, b = Point(a), Point(b)
         _ensure_same_altitude(a, b)
         lat1, lon1 = a.latitude, a.longitude
@@ -569,6 +626,26 @@ class geodesic(Distance):
         return s12
 
     def destination(self, point, bearing, distance=None):
+        """
+        Calculate the destination point from a starting point,
+        a bearing and a distance, using the ellipsoid of this
+        instance.
+
+        :param point: Starting point.
+        :type point: :class:`geopy.point.Point`, list or tuple of ``(latitude,
+            longitude)``, or string as ``"%(latitude)s, %(longitude)s"``.
+
+        :param float bearing: Bearing in degrees: 0 -- North, 90 -- East,
+            180 -- South, 270 or -90 -- West.
+
+        :param distance: Distance, can be used to override
+            this instance. When it is a :class:`.Distance`, its
+            value is taken in kilometers; otherwise the number
+            itself is taken as kilometers.
+        :type distance: :class:`.Distance` or float
+
+        :rtype: :class:`geopy.point.Point`
+        """
         point = Point(point)
         lat1 = point.latitude
         lon1 = point.longitude
