@@ -232,7 +232,7 @@ class Photon(Geocoder):
     def _parse_resource(self, resource):
         # Return location and coordinates tuple from dict.
         name_elements = ['name', 'housenumber', 'street',
-                         'postcode', 'street', 'city',
+                         'postcode', 'city',
                          'state', 'country']
         name = [resource['properties'].get(k) for k
                 in name_elements if resource['properties'].get(k)]

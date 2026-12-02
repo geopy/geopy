@@ -24,6 +24,17 @@ class TestPhoton(BaseTestGeocoder):
         )
         assert "France" in location.address
 
+    def test_street_in_address(self):
+        resource = {
+            'geometry': {'coordinates': [1, 2]},
+            'properties': {
+                'housenumber': '12', 'street': 'Example Street',
+                'postcode': '12345', 'city': 'Example City',
+            },
+        }
+        location = self.geocoder._parse_resource(resource)
+        assert location.address == '12, Example Street, 12345, Example City'
+
     async def test_osm_tag(self):
         await self.geocode_run(
             {"query": "Freedom", "osm_tag": "tourism:artwork"},
