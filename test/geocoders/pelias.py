@@ -1,8 +1,31 @@
 import warnings
+from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
+
+import pytest
 
 from geopy.geocoders import Pelias
 from geopy.point import Point
 from test.geocoders.util import BaseTestGeocoder, env
+
+
+def test_structured_request():
+    geocoder = Pelias("example.org")
+    query = {"locality": "Montréal", "region": "QC"}
+    with patch.object(geocoder, "_call_geocoder") as call:
+        geocoder.geocode(query, countries=["CAN"], language="fr")
+    url = urlsplit(call.call_args.args[0])
+    assert url.path == "/v1/search/structured"
+    assert parse_qs(url.query) == {
+        "locality": ["Montréal"], "region": ["QC"],
+        "boundary.country": ["CAN"], "lang": ["fr"],
+    }
+
+
+@pytest.mark.parametrize("query", [{}, {"locality": "Paris", "api_key": "unused"}])
+def test_invalid_structured_query(query):
+    with pytest.raises(ValueError, match="Pelias address fields"):
+        Pelias("example.org").geocode(query)
 
 
 class BaseTestPelias(BaseTestGeocoder):
@@ -25,6 +48,13 @@ class BaseTestPelias(BaseTestGeocoder):
         await self.reverse_run(
             {"query": Point(40.75376406311989, -73.98489005863667)},
             {"latitude": 40.75376406311989, "longitude": -73.98489005863667}
+        )
+
+    async def test_geocode_structured(self):
+        await self.geocode_run(
+            {"query": {"address": "435 north michigan ave", "locality": "chicago",
+                       "region": "IL", "postalcode": "60611"}, "countries": ["USA"]},
+            {"latitude": 41.890, "longitude": -87.624},
         )
 
     async def test_boundary_rect(self):
