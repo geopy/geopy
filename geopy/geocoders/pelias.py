@@ -1,4 +1,5 @@
 import warnings
+from collections.abc import Mapping
 from functools import partial
 from urllib.parse import urlencode
 
@@ -20,6 +21,10 @@ class Pelias(Geocoder):
     """
 
     geocode_path = '/v1/search'
+    structured_query_params = {
+        'address', 'neighbourhood', 'borough', 'locality', 'county',
+        'region', 'postalcode', 'country',
+    }
     reverse_path = '/v1/reverse'
 
     def __init__(
@@ -96,7 +101,11 @@ class Pelias(Geocoder):
         """
         Return a location point by address.
 
-        :param str query: The address or query you wish to geocode.
+        :param query: An address string, or a mapping for a structured search.
+            Supported keys are ``address``, ``neighbourhood``, ``borough``,
+            ``locality``, ``county``, ``region``, ``postalcode`` and ``country``.
+            For example, ``{'locality': 'Bangkok', 'country': 'Thailand'}``.
+        :type query: str or dict
 
         :param bool exactly_one: Return one result or a list of results, if
             available.
@@ -135,7 +144,17 @@ class Pelias(Geocoder):
         :rtype: ``None``, :class:`geopy.location.Location` or a list of them, if
             ``exactly_one=False``.
         """
-        params = {'text': query}
+        api = self.geocode_api
+        if isinstance(query, Mapping):
+            if not query or not self.structured_query_params.issuperset(query):
+                raise ValueError(
+                    "Structured queries must contain one or more Pelias address fields "
+                    "and no other keys."
+                )
+            params = dict(query)
+            api += '/structured'
+        else:
+            params = {'text': query}
 
         if self.api_key:
             params.update({
@@ -167,7 +186,7 @@ class Pelias(Geocoder):
         if language:
             params["lang"] = language
 
-        url = "?".join((self.geocode_api, urlencode(params)))
+        url = "?".join((api, urlencode(params)))
         logger.debug("%s.geocode_api: %s", self.__class__.__name__, url)
         callback = partial(self._parse_json, exactly_one=exactly_one)
         return self._call_geocoder(url, callback, timeout=timeout)
