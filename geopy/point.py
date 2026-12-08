@@ -39,6 +39,11 @@ POINT_PATTERN = re.compile(r"""
     "SEP": r'\s*[,;/\s]\s*',
 }, re.VERBOSE | re.UNICODE)
 
+_DECIMAL_POINT_PATTERN = re.compile(r"""
+    \s*(?P<latitude>%(FLOAT)s)\s*,\s*(?P<longitude>%(FLOAT)s)
+    (?:\s*,\s*(?P<altitude>%(FLOAT)s)\s*(?P<units>km|m|mi|ft|nm|nmi))?\s*
+""" % {"FLOAT": r'[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?'}, re.VERBOSE)
+
 
 def _normalize_angle(x, limit):
     """
@@ -409,6 +414,9 @@ class Point:
         least whitespace, a comma, or a semicolon (each with optional
         surrounding whitespace).
 
+        Comma-separated decimal coordinates also accept scientific notation,
+        for example ``1e-5, 25.0`` as produced by :meth:`.format_decimal`.
+
         Altitude, if supplied, must be a decimal number with given units.
         The following unit abbreviations (case-insensitive) are supported:
 
@@ -438,6 +446,16 @@ class Point:
         if len(string) > cls._MAX_STRING_LENGTH:
             raise ValueError(
                 "Failed to create Point instance from string: unknown format."
+            )
+        # Parse the complete decimal form before the legacy pattern can skip
+        # a mantissa and mistake its exponent for a coordinate.
+        decimal = (_DECIMAL_POINT_PATTERN.fullmatch(string)
+                   if 'e' in string.lower() else None)
+        if decimal:
+            return cls(
+                float(decimal.group('latitude')),
+                float(decimal.group('longitude')),
+                cls.parse_altitude(decimal.group('altitude'), decimal.group('units')),
             )
         match = re.match(cls.POINT_PATTERN, re.sub(r"''", r'"', string))
         if match:

@@ -79,6 +79,31 @@ class PointTestCase(unittest.TestCase):
             # Non-whitespace trailing data is not tolerated:
             Point("41.5 -81.0 aaa")
 
+    def test_scientific_decimal_roundtrip(self):
+        for coordinates in (
+            (1e-5, 25, 0), (-1e-5, 25, 0),
+            (25, 1e-5, 0), (25, -1e-5, 0),
+            (1e-12, -1e-12, 0), (5e-324, 25, 0),
+            (25, 30, 1e-8), (1e-5, -1e-5, -1e-8),
+        ):
+            with self.subTest(coordinates=coordinates):
+                point = Point(coordinates)
+                self.assertEqual(Point(point.format_decimal()), point)
+
+    def test_scientific_decimal_with_units(self):
+        for text, expected in (
+            (' +1E-5, -2E+1 ', (1e-5, -20, 0)),
+            ('1e-5, 25.0, 1e3m', (1e-5, 25, 1)),
+            ('25.0, 1e-5, 1e3ft', (25, 1e-5, 0.3048)),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(Point(text), expected)
+
+    def test_scientific_decimal_nonfinite(self):
+        for text in ('1e-5, 1e309', '1e-5, 25, 1e309km'):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                Point(text)
+
     def test_point_from_string_rejects_overlong_input(self):
         # A valid coordinate string is short. A very long adversarial string
         # must be rejected quickly rather than triggering catastrophic regex
