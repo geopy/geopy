@@ -43,6 +43,15 @@ class CommonDistanceComputationCases:
         destination = distance.destination(FIJI, 45)
         self.assertAlmostEqual(destination.longitude, -179.99338, 4)
 
+    def test_destination_preserves_altitude(self):
+        start = Point(34, 148, 2.5)
+        destination = self.cls(miles=10).destination(start, bearing=90)
+        self.assertEqual(destination.altitude, 2.5)
+        # The destination must be usable as an endpoint from the start
+        # point, which requires both altitudes to be equal.
+        self.assertAlmostEqual(self.cls(start, destination).miles, 10,
+                               delta=1e-6)
+
     def test_should_compute_distance_for_trip_between_poles(self):
         distance = self.cls(SOUTH_POLE, NORTH_POLE)
         expected_distance = EARTH_CIRCUMFERENCE / 2

@@ -503,7 +503,8 @@ class great_circle(Distance):
             cos(d_div_r) - sin(lat1) * sin(lat2)
         )
 
-        return Point(units.degrees(radians=lat2), units.degrees(radians=lng2))
+        return Point(units.degrees(radians=lat2), units.degrees(radians=lng2),
+                     point.altitude)
 
 
 GreatCircleDistance = great_circle
@@ -587,7 +588,7 @@ class geodesic(Distance):
         r = self.geod.Direct(lat1, lon1, azi1, distance,
                              Geodesic.LATITUDE | Geodesic.LONGITUDE)
 
-        return Point(r['lat2'], r['lon2'])
+        return Point(r['lat2'], r['lon2'], point.altitude)
 
 
 GeodesicDistance = geodesic
