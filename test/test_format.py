@@ -1,6 +1,6 @@
 import pytest
 
-from geopy.format import format_degrees
+from geopy.format import ANGLE_DIRECTIONS, ANGLE_DIRECTIONS_ABBR, format_degrees
 from geopy.point import Point
 
 
@@ -28,3 +28,12 @@ def test_format_simple(input, expected):
 )
 def test_format_float_precision(input, expected):
     assert format_degrees(Point.parse_degrees(*input)) == expected
+
+
+def test_compass_directions_cover_the_full_circle():
+    angles = {i * 11.25 for i in range(32)}
+    assert set(ANGLE_DIRECTIONS) == set(ANGLE_DIRECTIONS_ABBR) == angles
+    assert ANGLE_DIRECTIONS[180] == 'south'
+    assert ANGLE_DIRECTIONS_ABBR[270] == 'W'
+    assert ANGLE_DIRECTIONS[348.75] == 'north by west'
+    assert ANGLE_DIRECTIONS_ABBR[348.75] == 'NbW'
