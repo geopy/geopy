@@ -236,7 +236,7 @@ class ArcGIS(Geocoder):
                 try:
                     if 'Unable to find' in response['error']['details'][0]:
                         return None
-                except (KeyError, IndexError):
+                except (KeyError, IndexError, TypeError):
                     pass
             raise GeocoderServiceError(str(response['error']))
 

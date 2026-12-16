@@ -8,6 +8,17 @@ from test.geocoders.util import BaseTestGeocoder, env
 
 class TestUnitArcGIS:
 
+    @pytest.mark.parametrize("details", [None, [], [None], ["Invalid location"]])
+    def test_reverse_bad_request_raises_service_error(self, details):
+        response = {"error": {"code": 400, "details": details}}
+        with pytest.raises(exc.GeocoderServiceError):
+            ArcGIS()._parse_reverse(response, exactly_one=True)
+
+    def test_reverse_no_address_returns_none(self):
+        details = ["Unable to find address for the specified location."]
+        response = {"error": {"code": 400, "details": details}}
+        assert ArcGIS()._parse_reverse(response, exactly_one=True) is None
+
     def test_user_agent_custom(self):
         geocoder = ArcGIS(
             user_agent='my_user_agent/1.0'
