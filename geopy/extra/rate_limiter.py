@@ -43,6 +43,30 @@ To see a progress bar::
     tqdm.pandas()
     df['location'] = df['name'].progress_apply(geocode)
 
+To keep completed lookups if the service fails during ``apply``, wrap the
+rate limiter in an in-memory cache. Create the wrapper once::
+
+    from functools import lru_cache
+
+    geocode = RateLimiter(
+        geolocator.geocode,
+        min_delay_seconds=1,
+        swallow_exceptions=False,
+    )
+    geocode_cached = lru_cache(maxsize=None)(geocode)
+
+Apply the cached function to the same column::
+
+    df['location'] = df['name'].apply(geocode_cached)
+
+If a service error escapes after the retries, rerun the ``apply`` call in
+the same Python session with the existing wrapper. It reuses completed
+results, including ``None`` for queries that found no match, and retries
+the remaining lookups. Keep the geocoder and its options the same while
+using the cache. Check the service's terms before retaining results.
+For progress that survives a Python restart, save completed lookups to
+disk as they finish.
+
 Before using rate limiting classes, please consult the Geocoding
 service ToS, which might explicitly consider bulk requests (even throttled)
 a violation.
