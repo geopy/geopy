@@ -318,6 +318,22 @@ class TestWhenComputingGreatCircleDistance(CommonDistanceCases,
         self.assertAlmostEqual(destination.latitude, 0)
         self.assertAlmostEqual(destination.longitude, 180)
 
+    def test_destination_from_poles(self):
+        distance = self.cls(EARTH_CIRCUMFERENCE / 36)
+        # A 45-degree bearing turns 135 degrees east of the starting
+        # meridian at the north pole, and 45 degrees at the south pole.
+        for lat, expected_lat, expected_lng in ((90, 80, 155), (-90, -80, 65)):
+            with self.subTest(latitude=lat):
+                destination = distance.destination((lat, 20), bearing=45)
+                self.assertAlmostEqual(destination.latitude, expected_lat)
+                self.assertAlmostEqual(destination.longitude, expected_lng)
+
+    def test_destination_just_across_pole(self):
+        distance = self.cls(EARTH_CIRCUMFERENCE / 360)
+        destination = distance.destination((89.0000001, 10), bearing=0)
+        self.assertAlmostEqual(destination.latitude, 89.9999999, places=9)
+        self.assertAlmostEqual(destination.longitude, -170)
+
     def test_different_altitudes_error(self):
         with self.assertRaises(ValueError):
             # Different altitudes raise an exception:
