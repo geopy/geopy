@@ -235,6 +235,14 @@ IGNFrance
 
    .. automethod:: __init__
 
+Mailwoman
+---------
+
+.. autoclass:: geopy.geocoders.Mailwoman
+   :members:
+
+   .. automethod:: __init__
+
 MapBox
 --------
 

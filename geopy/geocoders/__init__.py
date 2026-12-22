@@ -202,6 +202,7 @@ __all__ = (
     "Here",
     "HereV7",
     "IGNFrance",
+    "Mailwoman",
     "MapBox",
     "MapQuest",
     "MapTiler",
@@ -236,6 +237,7 @@ from geopy.geocoders.geonames import GeoNames
 from geopy.geocoders.google import GoogleV3
 from geopy.geocoders.here import Here, HereV7
 from geopy.geocoders.ignfrance import IGNFrance
+from geopy.geocoders.mailwoman import Mailwoman
 from geopy.geocoders.mapbox import MapBox
 from geopy.geocoders.mapquest import MapQuest
 from geopy.geocoders.maptiler import MapTiler
@@ -269,6 +271,7 @@ SERVICE_TO_GEOCODER = {
     "here": Here,
     "herev7": HereV7,
     "ignfrance": IGNFrance,
+    "mailwoman": Mailwoman,
     "mapbox": MapBox,
     "mapquest": MapQuest,
     "maptiler": MapTiler,
