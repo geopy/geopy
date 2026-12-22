@@ -116,7 +116,8 @@ An attempt to calculate distances between points with different altitudes
 would result in a :class:`ValueError` exception.
 
 """
-from math import asin, atan2, cos, sin, sqrt
+from math import atan2, cos, hypot, sin, sqrt
+from sys import float_info
 
 from geographiclib.geodesic import Geodesic
 
@@ -493,15 +494,20 @@ class great_circle(Distance):
 
         d_div_r = float(distance) / self.RADIUS
 
-        lat2 = asin(
-            sin(lat1) * cos(d_div_r) +
-            cos(lat1) * sin(d_div_r) * cos(bearing)
-        )
-
-        lng2 = lng1 + atan2(
-            sin(bearing) * sin(d_div_r) * cos(lat1),
-            cos(d_div_r) - sin(lat1) * sin(lat2)
-        )
+        # Compute the destination on the unit sphere relative to the
+        # starting meridian. This avoids cancelling nearly equal terms
+        # in the longitude calculation when starting near a pole.
+        sin_lat1, cos_lat1 = sin(lat1), cos(lat1)
+        sin_d, cos_d = sin(d_div_r), cos(d_div_r)
+        north = sin_d * cos(bearing)
+        x = cos_lat1 * cos_d - sin_lat1 * north
+        y = sin_d * sin(bearing)
+        z = sin_lat1 * cos_d + cos_lat1 * north
+        horizontal = hypot(x, y)
+        lat2 = atan2(z, horizontal)
+        # Longitude is undefined at a pole. Keep the starting meridian
+        # when the horizontal component is just rounding error.
+        lng2 = lng1 if horizontal <= float_info.epsilon else lng1 + atan2(y, x)
 
         return Point(units.degrees(radians=lat2), units.degrees(radians=lng2))
 
