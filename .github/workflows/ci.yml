@@ -111,6 +111,8 @@ jobs:
         IGNFRANCE_REFERER: ${{ secrets.IGNFRANCE_REFERER }}
         LIVESTREETS_AUTH_ID: ${{ secrets.LIVESTREETS_AUTH_ID }}
         LIVESTREETS_AUTH_TOKEN: ${{ secrets.LIVESTREETS_AUTH_TOKEN }}
+        MAILWOMAN_DOMAIN: ${{ secrets.MAILWOMAN_DOMAIN }}
+        MAILWOMAN_KEY: ${{ secrets.MAILWOMAN_KEY }}
         MAPBOX_KEY: ${{ secrets.MAPBOX_KEY }}
         MAPQUEST_KEY: ${{ secrets.MAPQUEST_KEY }}
         MAPTILER_KEY: ${{ secrets.MAPTILER_KEY }}
