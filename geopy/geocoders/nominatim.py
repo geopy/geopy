@@ -36,6 +36,15 @@ class Nominatim(Geocoder):
        overriding the default `user_agent`:
        ``geopy.geocoders.options.default_user_agent = "my-application"``.
        An exception will be thrown if a custom `user_agent` is not specified.
+
+    To send an optional HTTP ``Referer`` header with ``geocode`` and ``reverse``,
+    set it on the geocoder. Use your application's name for ``app_name``
+    and its public URL for ``app_url``::
+
+        from geopy.geocoders import Nominatim
+
+        geolocator = Nominatim(user_agent=app_name)
+        geolocator.headers["Referer"] = app_url
     """
 
     structured_query_params = {
