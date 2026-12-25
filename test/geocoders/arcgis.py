@@ -14,6 +14,28 @@ class TestUnitArcGIS:
         )
         assert geocoder.headers['User-Agent'] == 'my_user_agent/1.0'
 
+    def test_reverse_400_without_details(self):
+        geocoder = ArcGIS()
+        response = {'error': {'code': 400, 'details': None}}
+        with pytest.raises(exc.GeocoderServiceError):
+            geocoder._parse_reverse(response, exactly_one=True)
+
+    def test_reverse_400_with_null_detail(self):
+        geocoder = ArcGIS()
+        response = {'error': {'code': 400, 'details': [None]}}
+        with pytest.raises(exc.GeocoderServiceError):
+            geocoder._parse_reverse(response, exactly_one=True)
+
+    def test_reverse_400_without_address_message(self):
+        geocoder = ArcGIS()
+        response = {
+            'error': {
+                'code': 400,
+                'details': ['Unable to find address for the specified location.'],
+            }
+        }
+        assert geocoder._parse_reverse(response, exactly_one=True) is None
+
 
 class TestArcGIS(BaseTestGeocoder):
 
