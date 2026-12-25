@@ -233,11 +233,14 @@ class ArcGIS(Geocoder):
             # https://developers.arcgis.com/rest/geocode/api-reference/geocoding-service-output.htm
             if response['error']['code'] == 400:
                 # 'details': ['Unable to find address for the specified location.']}
-                try:
-                    if 'Unable to find' in response['error']['details'][0]:
-                        return None
-                except (KeyError, IndexError):
-                    pass
+                details = response['error'].get('details')
+                if (
+                    isinstance(details, (list, tuple))
+                    and details
+                    and isinstance(details[0], str)
+                    and 'Unable to find' in details[0]
+                ):
+                    return None
             raise GeocoderServiceError(str(response['error']))
 
         if response['address'].get('Address'):
