@@ -94,6 +94,14 @@ Rate Limiter
 
    .. automethod:: __init__
 
+Addok
+-----
+
+.. autoclass:: geopy.geocoders.Addok
+   :members:
+
+   .. automethod:: __init__
+
 ArcGIS
 ------
 
