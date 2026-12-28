@@ -40,9 +40,8 @@ class PointTestCase(unittest.TestCase):
         point = Point("51 19m 12.9s N, -1 1m 24.95s E, 15000m")
         self.assertEqual(point.format(), "51 19m 12.9s N, 1 1m 24.95s W, 15.0km")
 
-        # TODO
-        # point = Point("51 19m 12.9s N, -0 1m 24.95s E")
-        # self.assertEqual(point.format(), "51 19m 12.9s N, 0 1m 24.95s W")
+        point = Point("51 19m 12.9s N, -0 1m 24.95s E")
+        self.assertEqual(point.format(), "51 19m 12.9s N, 0 1m 24.95s W")
 
         # TODO
         # with self.assertRaises(ValueError):
@@ -55,6 +54,11 @@ class PointTestCase(unittest.TestCase):
         with self.assertRaises(ValueError):
             # It could be interpreted as `Point(75, 5)`.
             Point("75 5th Avenue, NYC, USA")
+
+    def test_point_subdegree_sign(self):
+        self.assertEqual(Point("-0 30m, -0 18s"), Point("0 30m S, 0 18s W"))
+        self.assertEqual(Point("+0 30m, +0 18s"), Point("0 30m N, 0 18s E"))
+        self.assertEqual(Point("-0 30m S, -0 18s W"), Point(0.5, 0.005))
 
     def test_point_from_string(self):
         # Examples are from the docstring of `Point.from_string`.

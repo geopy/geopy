@@ -6,7 +6,7 @@ import collections.abc
 import re
 import warnings
 from itertools import islice
-from math import fmod, isfinite
+from math import copysign, fmod, isfinite
 
 from geopy import units, util
 from geopy.format import DEGREE, DOUBLE_PRIME, PRIME, format_degrees, format_distance
@@ -337,16 +337,13 @@ class Point:
         :rtype: float
         """
         degrees = float(degrees)
-        negative = degrees < 0
         arcminutes = float(arcminutes)
         arcseconds = float(arcseconds)
 
         if arcminutes or arcseconds:
             more = units.degrees(arcminutes=arcminutes, arcseconds=arcseconds)
-            if negative:
-                degrees -= more
-            else:
-                degrees += more
+            # A signed zero still determines the sign of minutes and seconds.
+            degrees += copysign(1.0, degrees) * more
 
         if direction in [None, 'N', 'E']:
             return degrees
@@ -402,6 +399,8 @@ class Point:
         double prime, ASCII quote and double quote or 'm' and 's'). The degree
         symbol is optional and may be included after the decimal places (in
         decimal form) and before the arcminutes and arcseconds otherwise.
+        A leading minus sign applies to the whole coordinate, even when
+        the degrees are zero (for example, ``-0 30m`` is -0.5 degrees).
         Coordinates given from south and west (indicated by S and W suffixes)
         will be converted to north and east by switching their signs. If no
         (or partial) cardinal directions are given, north and east are the
