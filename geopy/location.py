@@ -3,10 +3,6 @@ import collections.abc
 from geopy.point import Point
 
 
-def _location_tuple(location):
-    return location._address, (location._point[0], location._point[1])
-
-
 class Location:
     """
     Contains a parsed geocoder response. Can be iterated over as
@@ -16,7 +12,7 @@ class Location:
     is a dictionary of the geocoder's response for this item.
     """
 
-    __slots__ = ("_address", "_point", "_tuple", "_raw")
+    __slots__ = ("_address", "_point", "_raw")
 
     def __init__(self, address, point, raw):
         if address is None:
@@ -33,7 +29,6 @@ class Location:
             raise TypeError(
                 "`point` is of unsupported type: %r" % type(point)
             )
-        self._tuple = _location_tuple(self)
 
         if raw is None:
             raise TypeError("`raw` must not be None")
@@ -101,6 +96,11 @@ class Location:
         """
         return self._raw
 
+    @property
+    def _tuple(self):
+        # Point is mutable, so cached coordinates can become stale.
+        return self._address, (self._point.latitude, self._point.longitude)
+
     def __getitem__(self, index):
         """
         Backwards compatibility with geopy<0.98 tuples.
@@ -123,7 +123,6 @@ class Location:
 
     def __setstate__(self, state):
         self._address, self._point, self._raw = state
-        self._tuple = _location_tuple(self)
 
     def __eq__(self, other):
         return (
@@ -137,4 +136,4 @@ class Location:
         return not (self == other)
 
     def __len__(self):
-        return len(self._tuple)
+        return 2
