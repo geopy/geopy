@@ -5,6 +5,14 @@ from test.geocoders.util import BaseTestGeocoder, env
 
 class TestUnitBing:
 
+    def test_empty_resource_sets(self):
+        geocoder = Bing(api_key='DUMMYKEY1234')
+        for exactly_one in (True, False):
+            assert geocoder._parse_json({'resourceSets': []}, exactly_one) is None
+            assert geocoder._parse_json(
+                {'resourceSets': [{'resources': []}]}, exactly_one
+            ) is None
+
     def test_user_agent_custom(self):
         geocoder = Bing(
             api_key='DUMMYKEY1234',
