@@ -231,7 +231,10 @@ class Bing(Geocoder):
             else:
                 raise GeocoderServiceError(err)
 
-        resources = doc['resourceSets'][0]['resources']
+        resource_sets = doc['resourceSets']
+        if not resource_sets:
+            return None
+        resources = resource_sets[0]['resources']
         if not resources:
             return None
 
