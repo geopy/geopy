@@ -72,6 +72,14 @@ class LocationTestCase(unittest.TestCase):
         self.assertEqual(loc[1][0], GRAND_CENTRAL_COORDS_TUPLE[0])
         self.assertEqual(loc[1][1], GRAND_CENTRAL_COORDS_TUPLE[1])
 
+    def test_location_iter_after_point_update(self):
+        loc = Location(GRAND_CENTRAL_STR, GRAND_CENTRAL_COORDS_TUPLE, {})
+        loc.point[:2] = (40.75, -73.98)
+        self.assertEqual(loc[1], (40.75, -73.98))
+        address, coords = loc
+        self.assertEqual(address, loc.address)
+        self.assertEqual(coords, (loc.latitude, loc.longitude))
+
     def test_location_properties(self):
         loc = Location(GRAND_CENTRAL_STR, GRAND_CENTRAL_POINT, {})
         self._location_properties_test(loc)
