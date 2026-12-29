@@ -376,6 +376,37 @@ Calculating Distance
 .. autoclass:: geopy.distance.great_circle
    :show-inheritance:
 
+Open Location Codes (Plus Codes)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+An `Open Location Code <https://github.com/google/open-location-code>`_
+identifies a rectangular area. Longer codes describe smaller areas.
+Full codes work offline. Install the optional dependency with
+``pip install "geopy[openlocationcode]"``.
+
+Encode a latitude and longitude, then inspect the area covered by the code::
+
+    >>> from geopy.open_location_code import decode, encode
+    >>> code = encode((47.36559, 8.524997))
+    >>> code
+    '8FVC9G8F+6X'
+    >>> area = decode(code)
+    >>> area.southwest
+    Point(47.3655, 8.524875, 0.0)
+    >>> area.northeast
+    Point(47.365625, 8.525, 0.0)
+    >>> area.code_length
+    10
+
+Use the full code. A shortened code such as ``9G8F+6X`` needs a nearby
+reference location and cannot be decoded here.
+
+.. autofunction:: geopy.open_location_code.encode
+
+.. autofunction:: geopy.open_location_code.decode
+
+.. autoclass:: geopy.open_location_code.OpenLocationCodeArea
+
 Data
 ~~~~
 
