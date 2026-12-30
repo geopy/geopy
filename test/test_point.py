@@ -72,6 +72,15 @@ class PointTestCase(unittest.TestCase):
         self.assertEqual(Point("UT: N 39\xb020' 0'' / W 74\xb035' 0''"),
                          (39.333333333333336, -74.58333333333333, 0.0))
 
+    def test_point_from_unmarked_dms_with_directions(self):
+        for value, marked in (
+            ("52 4 0.77 N 0 37 58.62 W", "52 4m 0.77s N 0 37m 58.62s W"),
+            ("52 4 0 77 N 0 37 58 62 W", "52 4m 0.77s N 0 37m 58.62s W"),
+            ("0 01 02 03 S, 123 4 5 E", "0 1m 2.03s S, 123 4m 5s E"),
+        ):
+            with self.subTest(value=value):
+                self.assertEqual(Point(value), Point(marked))
+
     def test_point_from_string_tolerates_irrelevant_surroundings(self):
         self.assertEqual(Point("aaa 41.5 -81.0"), (41.5, -81.0, 0.0))
         self.assertEqual(Point("  41.5 -81.0  "), (41.5, -81.0, 0.0))

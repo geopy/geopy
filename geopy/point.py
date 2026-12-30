@@ -11,6 +11,14 @@ from math import fmod, isfinite
 from geopy import units, util
 from geopy.format import DEGREE, DOUBLE_PRIME, PRIME, format_degrees, format_distance
 
+# Without minute and second symbols, require both hemisphere suffixes to
+# distinguish the two triplets from ordinary space-separated coordinates.
+_UNMARKED_DMS = re.compile(
+    r'\s*(\d{1,2})\s+([0-5]?\d)\s+([0-5]?\d(?:[. ]\d+)?)\s*([NS])'
+    r'[\s,;/]+'
+    r'(\d{1,3})\s+([0-5]?\d)\s+([0-5]?\d(?:[. ]\d+)?)\s*([EW])\s*'
+)
+
 POINT_PATTERN = re.compile(r"""
     .*?
     (?P<latitude>
@@ -409,6 +417,12 @@ class Point:
         least whitespace, a comma, or a semicolon (each with optional
         surrounding whitespace).
 
+        For a pair of space-separated degrees, minutes and seconds with
+        hemisphere suffixes, the minute and second symbols may be omitted.
+        A fourth field before a suffix gives the fractional digits of the
+        seconds, so ``52 4 0 77 N 0 37 58 62 W`` and ``52 4 0.77 N 0 37 58.62 W``
+        are equivalent.
+
         Altitude, if supplied, must be a decimal number with given units.
         The following unit abbreviations (case-insensitive) are supported:
 
@@ -439,6 +453,16 @@ class Point:
             raise ValueError(
                 "Failed to create Point instance from string: unknown format."
             )
+        # Match the whole pair before POINT_PATTERN can skip the latitude
+        # as an irrelevant prefix and interpret the last two numbers alone.
+        dms = _UNMARKED_DMS.fullmatch(string)
+        if dms:
+            lat_d, lat_m, lat_s, ns, lon_d, lon_m, lon_s, ew = dms.groups()
+            return cls(
+                cls.parse_degrees(lat_d, lat_m, lat_s.replace(' ', '.'), ns),
+                cls.parse_degrees(lon_d, lon_m, lon_s.replace(' ', '.'), ew),
+            )
+
         match = re.match(cls.POINT_PATTERN, re.sub(r"''", r'"', string))
         if match:
             latitude_direction = None
