@@ -116,11 +116,12 @@ An attempt to calculate distances between points with different altitudes
 would result in a :class:`ValueError` exception.
 
 """
+from collections.abc import Iterator
 from math import asin, atan2, cos, sin, sqrt
 
 from geographiclib.geodesic import Geodesic
 
-from geopy import units, util
+from geopy import units
 from geopy.point import Point
 from geopy.units import radians
 
@@ -272,8 +273,13 @@ class Distance:
             # calculating it first
             kilometers += args[0]
         elif len(args) > 1:
-            for a, b in util.pairwise(args):
+            # Each intermediate point is used on both adjoining legs.
+            # Read one-shot coordinates once, in route order.
+            points = (Point(p) if isinstance(p, Iterator) else p for p in args)
+            a = next(points)
+            for b in points:
                 kilometers += self.measure(a, b)
+                a = b
 
         kilometers += units.kilometers(**kwargs)
         self.__kilometers = kilometers

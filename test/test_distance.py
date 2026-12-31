@@ -1,6 +1,7 @@
 import math
 import unittest
 import warnings
+from itertools import islice
 
 from geopy.distance import (
     EARTH_RADIUS,
@@ -101,6 +102,18 @@ class CommonDistanceComputationCases:
 
         self.assertAlmostEqual(dist_total.kilometers,
                                dist1.km + dist2.km + dist3.km)
+
+    def test_should_reuse_intermediate_iterator_coordinates(self):
+        route = [(10, 20), (40, 60), (0, 80), (0, 10)]
+        expected = self.cls(*route)
+        actual = self.cls(*(iter(point) for point in route))
+        self.assertAlmostEqual(actual.km, expected.km)
+
+    def test_should_read_waypoints_in_route_order(self):
+        coordinates = iter([0, 0, 0, 1, 0, 4])
+        route = [islice(coordinates, 2) for _ in range(3)]
+        expected = self.cls((0, 0), (0, 1), (0, 4))
+        self.assertAlmostEqual(self.cls(*route).km, expected.km)
 
     def test_should_raise_when_using_single_numbers_as_points(self):
         # Each argument is expected to be a Point. If it's not a point,
